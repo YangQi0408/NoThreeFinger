@@ -15,10 +15,28 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        // A stable key so a CI build can replace a locally built APK.
+        // Without the keystore (plain local builds) the debug key is used.
+        create("stable") {
+            val store = System.getenv("N3F_KEYSTORE")
+            if (store != null) {
+                storeFile = file(store)
+                storePassword = System.getenv("N3F_STORE_PASSWORD") ?: "android"
+                keyAlias = System.getenv("N3F_KEY_ALIAS") ?: "androiddebugkey"
+                keyPassword = System.getenv("N3F_KEY_PASSWORD") ?: "android"
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (System.getenv("N3F_KEYSTORE") != null) {
+                signingConfigs.getByName("stable")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 
