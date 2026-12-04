@@ -30,7 +30,10 @@ own handling and the gesture cannot complete.
 
 ## Install
 
-1. Install the APK from [Releases](../../releases).
+1. Install the APK from [Releases](../../releases). Builds are signed with a
+   project key, so switching from an older debug-signed copy needs one uninstall
+   first. Uninstalling does not clear your app list: it lives in the framework
+   store, not in the app's own data.
 2. Open LSPosed, enable **NoThreeFinger**, and tick the scope `com.miui.home`.
 3. Reboot. MIUI Home is a resident process and only picks up the hook on start.
 4. Open **NoThreeFinger** and tick the apps that should keep multi-finger input.
@@ -56,9 +59,22 @@ screens.
 ./gradlew :app:assembleRelease
 ```
 
-The APK lands in `app/build/outputs/apk/release/`. Release builds are signed
-with the debug key so they can be installed directly; re-sign them if you
-distribute elsewhere.
+The APK lands in `app/build/outputs/apk/release/`.
+
+Release APKs are signed with a project key. To reproduce that locally, export
+`N3F_KEYSTORE`, `N3F_STORE_PASSWORD`, `N3F_KEY_ALIAS` and `N3F_KEY_PASSWORD`
+before building; without them the build falls back to the local debug key, and
+the resulting APK cannot replace a released one.
+
+Published builds are signed with this certificate:
+
+```
+SHA-256 9A:EB:8B:B6:C3:12:F5:29:90:11:7C:32:D5:61:65:E0:27:A1:69:D9:1C:B6:65:AB:C5:C7:5E:B3:24:4B:3D:FE
+```
+
+Verify a download with `apksigner verify --print-certs NoThreeFinger-vX.Y.apk`
+and compare against the value above. A mismatch means the file did not come
+from this repository.
 
 Checks:
 

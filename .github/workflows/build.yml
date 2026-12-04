@@ -30,11 +30,26 @@ jobs:
       - name: Restore signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.N3F_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.N3F_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.N3F_KEY_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
-            echo "N3F_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
-          fi
+          test -n "$KEYSTORE_BASE64" || { echo "::error::Release keystore secret is missing"; exit 1; }
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          {
+            echo "N3F_KEYSTORE=$RUNNER_TEMP/release.keystore"
+            echo "N3F_STORE_PASSWORD=$STORE_PASSWORD"
+            echo "N3F_KEY_ALIAS=$KEY_ALIAS"
+            echo "N3F_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Derive version from tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          echo "N3F_VERSION_NAME=$version" >> "$GITHUB_ENV"
+          # 1.2.3 -> 10203, monotonic for the Play-style versionCode field.
+          echo "N3F_VERSION_CODE=$(echo "$version" | awk -F. '{printf "%d%02d%02d", $1, $2, $3}')" >> "$GITHUB_ENV"
 
       - name: Lint
         run: ./gradlew :app:lintRelease --console=plain
@@ -42,11 +57,12 @@ jobs:
       - name: Assemble
         run: ./gradlew :app:assembleRelease --console=plain
 
-      - name: Rename APK
+      - name: Collect APK
         run: |
           mkdir -p out
           cp app/build/outputs/apk/release/app-release.apk \
              "out/NoThreeFinger-${GITHUB_REF_NAME}.apk"
+          cd out && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
 
       - uses: actions/upload-artifact@v7
         with:
@@ -57,5 +73,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v3
         with:
-          files: out/*.apk
+          files: |
+            out/*.apk
+            out/SHA256SUMS.txt
           generate_release_notes: true
