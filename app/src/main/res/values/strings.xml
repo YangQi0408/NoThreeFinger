@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NoThreeFinger</string>
+    <string name="module_desc">按应用屏蔽小米桌面的三指及以上导航手势。</string>
+    <string name="page_subtitle">三指手势管理</string>
+    <string name="hero_title">多指手势保护</string>
+    <string name="hero_body">在选定应用中屏蔽三指及以上的桌面导航手势，专注当前操作。</string>
+    <string name="status_waiting">等待连接</string>
+    <string name="status_waiting_body">正在连接配置服务…</string>
+    <string name="status_ready">配置已连接</string>
+    <string name="status_ready_body">更改自动保存，下次手势开始时生效。</string>
+    <string name="status_offline">配置未连接</string>
+    <string name="status_offline_body">暂时无法修改。请确认 LSPosed 已启用本模块，作用域勾选“小米桌面”。</string>
+    <string name="status_saving">正在保存</string>
+    <string name="status_saving_body">正在同步应用规则…</string>
+    <string name="status_failed">保存失败</string>
+    <string name="status_failed_body">配置未更新，请重试或重新打开设置页。</string>
+    <string name="retry">重试连接</string>
+    <string name="selected_count">%1$d</string>
+    <string name="selected_caption">个应用已选择</string>
+    <string name="global_title">所有应用</string>
+    <string name="global_body">开启后，在所有应用中屏蔽多指导航。</string>
+    <string name="global_active_body">下方选择会保留，关闭此开关后继续按应用生效。</string>
+    <string name="apps_title">应用规则</string>
+    <string name="apps_description">勾选需要屏蔽多指导航的应用</string>
+    <string name="search_hint">搜索名称或包名</string>
+    <string name="filter_all">全部应用</string>
+    <string name="filter_selected">已选择 · %1$d</string>
+    <string name="result_count">%1$d 个应用</string>
+    <string name="loading_apps">正在读取应用列表…</string>
+    <string name="empty_search_title">没有匹配的应用</string>
+    <string name="empty_search_body">试试其他名称或包名。</string>
+    <string name="empty_selected_title">还没有选择应用</string>
+    <string name="empty_selected_body">切换到“全部应用”，选择需要保护的游戏或应用。</string>
+    <string name="empty_apps_title">没有可显示的应用</string>
+    <string name="empty_apps_body">应用列表暂时不可用，请重新打开设置页。</string>
+    <string name="package_unavailable">未安装 · %1$s</string>
+    <string name="protect_app">屏蔽 %1$s 的多指导航</string>
+    <string name="config_unavailable">配置未连接，尚未保存更改。</string>
+    <string name="save_error">保存失败，已恢复原来的选择。</string>
+</resources>

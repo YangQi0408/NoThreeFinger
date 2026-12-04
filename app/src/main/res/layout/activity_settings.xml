@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="?attr/colorSurface">
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="?attr/actionBarSize"
+        android:paddingStart="8dp" app:title="@string/app_name" app:subtitle="@string/page_subtitle"
+        app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge"
+        app:subtitleTextAppearance="@style/TextAppearance.Material3.LabelMedium" />
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/apps_list" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:paddingHorizontal="20dp" android:paddingBottom="16dp"
+        android:clipToPadding="false" android:scrollbars="vertical" />
+</LinearLayout>

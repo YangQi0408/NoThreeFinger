@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/app_card" style="@style/Widget.NoThreeFinger.Card" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginBottom="6dp" android:clickable="true" android:focusable="true" app:cardCornerRadius="16dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="80dp"
+        android:paddingStart="16dp" android:paddingEnd="8dp" android:paddingVertical="12dp" android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:id="@+id/app_icon" android:layout_width="40dp" android:layout_height="40dp" android:importantForAccessibility="no" />
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:orientation="vertical">
+            <TextView android:id="@+id/app_label" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Material3.BodyLarge" android:textColor="?attr/colorOnSurface" />
+            <TextView android:id="@+id/app_package" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp"
+                android:maxLines="2" android:ellipsize="middle" android:textAppearance="@style/TextAppearance.Material3.BodySmall" android:textColor="?attr/colorOnSurfaceVariant" />
+        </LinearLayout>
+        <com.google.android.material.checkbox.MaterialCheckBox android:id="@+id/app_checked" android:layout_width="48dp" android:layout_height="48dp"
+            android:clickable="false" android:focusable="false" android:importantForAccessibility="no" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
