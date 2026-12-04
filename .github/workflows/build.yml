@@ -48,8 +48,12 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#v}"
           echo "N3F_VERSION_NAME=$version" >> "$GITHUB_ENV"
-          # 1.2.3 -> 10203, monotonic for the Play-style versionCode field.
-          echo "N3F_VERSION_CODE=$(echo "$version" | awk -F. '{printf "%d%02d%02d", $1, $2, $3}')" >> "$GITHUB_ENV"
+          # 1.2.3 -> 10203, 0.9 -> 900. Missing parts count as zero so the value
+          # stays monotonic whatever depth the tag uses.
+          # 1.1 -> 10100, 1.2.1 -> 10201, 2.0 -> 20000.
+          code=$(echo "$version" | awk -F. '{printf "%d%02d%02d", $1+0, $2+0, $3+0}')
+          echo "N3F_VERSION_CODE=$code" >> "$GITHUB_ENV"
+          echo "versionName=$version versionCode=$code"
 
       - name: Lint
         run: ./gradlew :app:lintRelease --console=plain
