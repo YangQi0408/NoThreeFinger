@@ -1,21 +1,19 @@
 package com.yangqi.nothreefinger;
 
-import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 
 import io.github.libxposed.api.XposedModule;
 
 /**
- * Swallows MIUI Home's multi-finger "swipe up to go home" gesture while a
- * listed app is in front, so rhythm games keep the foreground.
+ * Blocks MIUI's multi-finger gesture managers while a listed app is focused.
  *
- * MIUI Home registers its own input monitor, so neither SystemUI nor the
- * three-finger settings keys are involved. The decision happens in
- * InterceptingGestureInputHelper.onInputEvent, which reaches super (and thus
- * goes home) only when no interceptor claimed the event. Returning without
- * calling proceed() keeps the gesture from completing while leaving single-
- * and two-finger navigation untouched.
+ * MIUI Home registers its own input monitor for the swipe-up-to-home gesture,
+ * while system_server's MiuiMultiFingerGestureManager decides on ACTION_DOWN
+ * whether to track the sequence for swipe-down, long-press and split screen.
  */
 public final class ThreeFingerHook extends XposedModule {
 
@@ -23,12 +21,16 @@ public final class ThreeFingerHook extends XposedModule {
     private static final String HOME_PKG = "com.miui.home";
     private static final String HELPER_CLASS =
             "com.miui.home.recents.InterceptingGestureInputHelper";
+    private static final String MANAGER_CLASS =
+            "com.miui.server.input.gesture.multifingergesture.MiuiMultiFingerGestureManager";
+    private static final String WINDOW_FIELD = "mCurrentFocusedWindow";
+    private static final String OWNING_PACKAGE_METHOD = "getOwningPackage";
 
     /** Fingers at or above this count are candidates for blocking. */
     private static final int MIN_FINGERS = 3;
 
     private SharedPreferences remote;
-    private Context homeContext;
+    private android.content.Context homeContext;
 
     /**
      * Foreground package captured on ACTION_DOWN for the current gesture.
@@ -38,11 +40,6 @@ public final class ThreeFingerHook extends XposedModule {
      * progress and kept for the rest of the stream.
      */
     private String gestureTarget;
-
-    @Override
-    public void onModuleLoaded(ModuleLoadedParam param) {
-        log(Log.INFO, TAG, "loaded in " + param.getProcessName());
-    }
 
     @Override
     public void onPackageLoaded(PackageLoadedParam param) {
@@ -68,8 +65,43 @@ public final class ThreeFingerHook extends XposedModule {
                     }
                     return chain.proceed();
                 });
+    }
 
-        log(Log.INFO, TAG, "hooked " + HELPER_CLASS);
+    @Override
+    public void onSystemServerStarting(SystemServerStartingParam param) {
+        try {
+            hookManager(param);
+        } catch (Throwable t) {
+            log(Log.ERROR, TAG, "manager hook failed", t);
+        }
+    }
+
+    private void hookManager(SystemServerStartingParam param) throws Throwable {
+        Class<?> manager = param.getClassLoader().loadClass(MANAGER_CLASS);
+        Method target = manager.getDeclaredMethod("canPerformGesture", android.view.MotionEvent.class);
+        if (target.getReturnType() != boolean.class) {
+            throw new IllegalStateException("unexpected canPerformGesture return type");
+        }
+        target.setAccessible(true);
+        Field windowField = manager.getDeclaredField(WINDOW_FIELD);
+        windowField.setAccessible(true);
+        Method getOwningPackage = windowField.getType().getMethod(OWNING_PACKAGE_METHOD);
+
+        hook(target)
+                .setPriority(PRIORITY_HIGHEST)
+                .setExceptionMode(ExceptionMode.PROTECTIVE)
+                .intercept(chain -> {
+                    try {
+                        Object managerInstance = chain.getThisObject();
+                        String pkg = FocusedWindow.owningPackage(managerInstance, windowField, getOwningPackage);
+                        if (pkg != null && GestureRules.shouldBlock(prefs(), pkg)) {
+                            return false;
+                        }
+                    } catch (Throwable t) {
+                        log(Log.WARN, TAG, "manager rule failed", t);
+                    }
+                    return chain.proceed();
+                });
     }
 
     private boolean shouldBlock(Object helperInstance, Object ev) {
@@ -91,20 +123,13 @@ public final class ThreeFingerHook extends XposedModule {
             return false;
         }
 
-        SharedPreferences p = prefs();
-        if (p == null) {
-            return false;
-        }
-        if (RemoteStore.isGlobal(p)) {
-            return true;
-        }
-        return gestureTarget != null && RemoteStore.blockList(p).contains(gestureTarget);
+        return GestureRules.shouldBlock(prefs(), gestureTarget);
     }
 
     /**
      * Remote preferences proxy into this module's storage, so the UI process
      * and the hooked process see the same values. A plain
-     * getSharedPreferences here would read MIUI Home's own directory instead.
+     * getSharedPreferences here would read the hooked process's own directory.
      */
     private SharedPreferences prefs() {
         if (remote != null) {
@@ -119,7 +144,7 @@ public final class ThreeFingerHook extends XposedModule {
     }
 
     /** The helper keeps its own Context; reuse it to ask MIUI Home for tasks. */
-    private Context context(Object helperInstance) {
+    private android.content.Context context(Object helperInstance) {
         if (homeContext != null) {
             return homeContext;
         }
@@ -128,8 +153,8 @@ public final class ThreeFingerHook extends XposedModule {
                     .getSuperclass().getDeclaredField("mContext");
             f.setAccessible(true);
             Object v = f.get(helperInstance);
-            if (v instanceof Context) {
-                homeContext = (Context) v;
+            if (v instanceof android.content.Context) {
+                homeContext = (android.content.Context) v;
             }
         } catch (Throwable t) {
             log(Log.WARN, TAG, "no context", t);

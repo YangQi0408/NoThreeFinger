@@ -10,8 +10,8 @@ android {
         applicationId = "com.yangqi.nothreefinger"
         minSdk = 29
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 10200
+        versionName = "1.2"
         // Release builds take the version from the tag in CI.
         System.getenv("N3F_VERSION_NAME")?.let { versionName = it }
         System.getenv("N3F_VERSION_CODE")?.toIntOrNull()?.let { versionCode = it }
